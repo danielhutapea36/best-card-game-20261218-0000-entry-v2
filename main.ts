@@ -10,7 +10,7 @@
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { closeSync, lstatSync, openSync, readdirSync, readSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,9 +21,11 @@ const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
 mkdirSync(out, { recursive: true });
-cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
+// force: true so a second run into the same output directory replaces the
+// previous game/ and screenshots/ instead of failing on existing files.
+cpSync(join(here, 'game'), join(out, 'game'), { recursive: true, force: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
-if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
+if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true, force: true });
 
 // The scorer's own caps (reference/gate.json): only text_max_bytes shapes the bytes; the others refuse an entry the
 // scorer would refuse (more than 4 screenshots or one over 256 KiB; more than 993 files in game/ or 48 MiB of game
@@ -40,6 +42,19 @@ try {
   writeFileSync(
     join(out, 'dossier.json'),
     buildDossier(out, caps),
+  );
+  const countFiles = (dir: string): number =>
+    readdirSync(dir, { withFileTypes: true }).reduce(
+      (n, e) => n + (e.isDirectory() ? countFiles(join(dir, e.name)) : 1),
+      0,
+    );
+  const shots = existsSync(join(out, 'screenshots'))
+    ? readdirSync(join(out, 'screenshots')).filter((f) => !f.startsWith('.'))
+    : [];
+  console.log(
+    `Ember Court handed in: ${countFiles(join(out, 'game'))} game files, ` +
+      `${shots.length} screenshots (${shots.join(', ')}), ` +
+      `dossier.json ${statSync(join(out, 'dossier.json')).size} bytes -> ${out}`,
   );
 } catch (err) {
   if (!(err instanceof DossierError)) throw err;

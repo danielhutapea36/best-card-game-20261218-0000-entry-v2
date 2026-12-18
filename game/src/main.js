@@ -2,7 +2,7 @@
 // ?seed=N sets the game seed. ?shot=title|play|win|loss renders a fixed
 // scene. ?selftest=1&seed=N runs the checks and prints SELFTEST n/17.
 
-import { H, W } from './config.js';
+import { H, LAYOUT, W } from './config.js';
 import { makeRng } from './rng.js';
 import { CARD_BY_ID } from './cards.js';
 import { attack, canPlay, endTurn, newGame, playCard, startDuel, winner } from './state.js';
@@ -118,11 +118,11 @@ canvas.addEventListener('mousemove', (e) => {
   ui.hoverHand = -1;
   if (state.phase === 'play') {
     const n = state.player.hand.length;
-    const total = n * 128 - 10;
+    const total = n * (LAYOUT.cardW + LAYOUT.cardGap) - LAYOUT.cardGap;
     let x = 640 - total / 2;
     state.player.hand.forEach((id, i) => {
-      if (p.x >= x && p.x <= x + 118 && p.y >= 560 && p.y <= 718) ui.hoverHand = i;
-      x += 128;
+      if (p.x >= x && p.x <= x + LAYOUT.cardW && p.y >= LAYOUT.playerHandY && p.y <= LAYOUT.playerHandY + LAYOUT.cardH) ui.hoverHand = i;
+      x += LAYOUT.cardW + LAYOUT.cardGap;
     });
   }
 });

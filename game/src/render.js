@@ -3,7 +3,7 @@
 // enough to read at 1280x720.
 
 import { FACTIONS, LAYOUT, W, H } from './config.js';
-import { CARD_BY_ID, isGuard } from './cards.js';
+import { CARD_BY_ID } from './cards.js';
 
 const BG = '#17110c';
 const PANEL = '#241a12';
@@ -106,13 +106,14 @@ function drawTable(ctx, state, ui) {
 
   // Turn strip + end-turn button.
   const strip = ui.endTurnButton;
+  const stripY = LAYOUT.turnStripY;
   ctx.fillStyle = state.active === 'player' ? '#2c4a2c' : '#4a2c2c';
-  roundRect(ctx, 40, 336, 300, 40, 8);
+  roundRect(ctx, 40, stripY, 300, 40, 8);
   ctx.fill();
   ctx.fillStyle = CREAM;
   ctx.font = 'bold 18px Georgia, serif';
   ctx.textAlign = 'left';
-  ctx.fillText(state.active === 'player' ? 'Your turn — Turn ' + state.turn : 'The Duchess is thinking…', 56, 362);
+  ctx.fillText(state.active === 'player' ? 'Your turn — Turn ' + state.turn : 'The Duchess is thinking…', 56, stripY + 26);
   ctx.textAlign = 'center';
   if (state.active === 'player' && state.phase === 'play') {
     ctx.fillStyle = '#e8a13c';
@@ -128,14 +129,14 @@ function drawTable(ctx, state, ui) {
   ctx.fillStyle = MUTED;
   ctx.font = '15px Georgia, serif';
   const lines = state.log.slice(-3);
-  lines.forEach((line, i) => ctx.fillText(line, 380, 352 + i * 20));
+  lines.forEach((line, i) => ctx.fillText(line, 380, stripY + 10 + i * 18));
 
   // Hint when a creature is selected.
   if (ui.selected !== null && ui.selected !== undefined) {
     ctx.fillStyle = '#ffd98a';
     ctx.font = 'bold 17px Georgia, serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Choose a target: an enemy creature or the Duchess', W / 2, 432);
+    ctx.fillText('Choose a target: an enemy creature or the Duchess', W / 2, 708);
   }
 }
 
@@ -153,26 +154,26 @@ function drawHero(ctx, state, side, x, y, label) {
   ctx.textAlign = 'left';
   ctx.fillStyle = CREAM;
   ctx.font = 'bold 21px Georgia, serif';
-  ctx.fillText(label, x - w / 2 + 16, y + 2);
-  // Life as a big number plus a heart bar.
+  ctx.fillText(label, x - w / 2 + 16, y - 2);
+  // Life as a big number on the second row, with a heart bar beside it.
   ctx.fillStyle = s.life <= 10 ? '#e5484d' : GREEN;
-  ctx.font = 'bold 26px Georgia, serif';
-  ctx.fillText('♥ ' + s.life, x - w / 2 + 16, y + 26);
+  ctx.font = 'bold 24px Georgia, serif';
+  ctx.fillText('♥ ' + s.life, x - w / 2 + 16, y + 22);
   // Life bar.
   const bw = 130;
   ctx.fillStyle = '#3a2a1a';
-  ctx.fillRect(x + 40, y - 6, bw, 12);
+  ctx.fillRect(x - 100, y + 12, bw, 12);
   ctx.fillStyle = s.life <= 10 ? '#e5484d' : GREEN;
-  ctx.fillRect(x + 40, y - 6, (bw * Math.max(0, s.life)) / 30, 12);
-  // Ember pips, top-right of the panel.
+  ctx.fillRect(x - 100, y + 12, (bw * Math.max(0, s.life)) / 30, 12);
+  // Ember pips, top-right of the panel; ember count bottom-right.
   ctx.textAlign = 'right';
   ctx.fillStyle = '#e8a13c';
-  ctx.font = 'bold 20px Georgia, serif';
+  ctx.font = 'bold 18px Georgia, serif';
   const pips = '●'.repeat(Math.min(10, s.maxEmbers));
   ctx.fillText(pips, x + w / 2 - 14, y - 2);
   ctx.fillStyle = CREAM;
   ctx.font = '15px Georgia, serif';
-  ctx.fillText(s.embers + ' / ' + s.maxEmbers + ' embers', x + w / 2 - 14, y + 20);
+  ctx.fillText(s.embers + ' / ' + s.maxEmbers + ' embers', x + w / 2 - 14, y + 22);
   ctx.textAlign = 'center';
 }
 
@@ -217,7 +218,9 @@ function drawHand(ctx, state, side, y, ui) {
     }
     ctx.fillStyle = MUTED;
     ctx.font = '15px Georgia, serif';
-    ctx.fillText('Duchess hand: ' + n + ' cards · deck ' + s.deck.length, W / 2, y + 78);
+    ctx.textAlign = 'right';
+    ctx.fillText('Duchess hand: ' + n + ' cards · deck ' + s.deck.length, 1240, y + 30);
+    ctx.textAlign = 'center';
     return;
   }
   const n = s.hand.length;
@@ -233,7 +236,7 @@ function drawHand(ctx, state, side, y, ui) {
   ctx.fillStyle = MUTED;
   ctx.font = '15px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText('Your hand: ' + n + ' cards · deck ' + s.deck.length + ' · fatigue ' + s.fatigue, W / 2, y + LAYOUT.cardH + 24);
+  ctx.fillText('Your hand: ' + n + ' cards · deck ' + s.deck.length + ' · fatigue ' + s.fatigue, W / 2, y + LAYOUT.cardH + 16);
 }
 
 function drawCardFace(ctx, card, minion, x, y, afford) {
@@ -247,49 +250,58 @@ function drawCardFace(ctx, card, minion, x, y, afford) {
   ctx.lineWidth = 3;
   roundRect(ctx, x, y, w, h, 10);
   ctx.stroke();
-  // Cost gem.
+  // Cost gem, top-left.
   ctx.fillStyle = '#2f6fb2';
   ctx.beginPath();
-  ctx.arc(x + 20, y + 20, 15, 0, Math.PI * 2);
+  ctx.arc(x + 18, y + 18, 13, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#fff';
-  ctx.font = 'bold 18px Georgia, serif';
+  ctx.font = 'bold 16px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText(String(card.cost), x + 20, y + 26);
-  // Faction glyph.
+  ctx.fillText(String(card.cost), x + 18, y + 23);
+  // Faction glyph, top-right.
   ctx.fillStyle = f.color;
-  ctx.font = 'bold 26px Georgia, serif';
-  ctx.fillText(f.glyph, x + w - 24, y + 30);
-  // Name, right of the gem, shrunk to fit.
+  ctx.font = 'bold 22px Georgia, serif';
+  ctx.fillText(f.glyph, x + w - 20, y + 26);
+  // Name on its own row, shrunk to fit the card.
   ctx.fillStyle = '#241505';
   ctx.textAlign = 'left';
-  let size = 16;
+  let size = 13;
   ctx.font = `bold ${size}px Georgia, serif`;
-  while (ctx.measureText(card.name).width > w - 62 && size > 11) {
+  while (ctx.measureText(card.name).width > w - 16 && size > 9) {
     size -= 1;
     ctx.font = `bold ${size}px Georgia, serif`;
   }
-  ctx.fillText(card.name, x + 40, y + 26);
+  ctx.fillText(card.name, x + 8, y + 48);
   // Faction band.
   ctx.fillStyle = f.color;
-  ctx.fillRect(x + 8, y + 42, w - 16, 4);
+  ctx.fillRect(x + 8, y + 54, w - 16, 3);
   // Art glyph, big and centred.
   ctx.fillStyle = f.dark;
-  ctx.font = 'bold 54px Georgia, serif';
+  ctx.font = 'bold 40px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText(f.glyph, x + w / 2, y + 104);
-  // Stats or spell text.
+  ctx.fillText(f.glyph, x + w / 2, y + 94);
+  // Creature stats, or spell text over two lines.
   if (card.kind === 'creature') {
     const atk = minion ? minion.atk : card.atk;
     const hp = minion ? minion.hp : card.hp;
     ctx.fillStyle = '#241505';
-    ctx.font = 'bold 20px Georgia, serif';
-    ctx.fillText(atk + '  /  ' + hp, x + w / 2, y + 136);
-  }
-  if (card.text) {
+    ctx.font = 'bold 18px Georgia, serif';
+    ctx.fillText(atk + '  /  ' + hp, x + w / 2, y + 114);
+    if (card.text) {
+      ctx.fillStyle = '#5a4020';
+      let ts = 10;
+      ctx.font = `italic ${ts}px Georgia, serif`;
+      while (ctx.measureText(card.text).width > w - 8 && ts > 8) {
+        ts -= 1;
+        ctx.font = `italic ${ts}px Georgia, serif`;
+      }
+      ctx.fillText(card.text, x + w / 2, y + 126);
+    }
+  } else if (card.text) {
     ctx.fillStyle = '#5a4020';
-    ctx.font = 'italic 12px Georgia, serif';
-    wrapText(ctx, card.text, x + w / 2, y + 150, w - 16, 14);
+    ctx.font = 'italic 11px Georgia, serif';
+    wrapText(ctx, card.text, x + w / 2, y + 110, w - 14, 13);
   }
   ctx.textAlign = 'center';
 }
@@ -309,12 +321,6 @@ function drawCreature(ctx, card, minion, x, y, side, index, state) {
     ctx.stroke();
   }
   drawCardFace(ctx, card, minion, x, y, true);
-  if (isGuard(card)) {
-    ctx.fillStyle = '#3aa655';
-    ctx.font = 'bold 13px Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('GUARD', x + LAYOUT.cardW / 2, y + LAYOUT.cardH - 4);
-  }
   if (!minion.ready) {
     ctx.fillStyle = 'rgba(20,12,6,0.45)';
     roundRect(ctx, x, y, LAYOUT.cardW, LAYOUT.cardH, 10);

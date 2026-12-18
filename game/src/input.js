@@ -9,7 +9,7 @@ import { attack, canAttack, canPlay, playCard } from './state.js';
 export function makeUi() {
   return {
     beginButton: { x: 490, y: 540, w: 300, h: 56 },
-    endTurnButton: { x: 1090, y: 336, w: 150, h: 40 },
+    endTurnButton: { x: 1090, y: 286, w: 150, h: 40 },
     selected: null, // board index of the player's creature chosen to attack
     pendingSpell: null, // hand index of a spell waiting for a target
     hoverHand: -1,

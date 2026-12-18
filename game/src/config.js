@@ -21,15 +21,17 @@ export const FACTIONS = {
 
 export const FACTION_ORDER = ['flame', 'tide', 'thorn', 'ember'];
 
-// Layout (logical 1280x720 canvas).
+// Layout (logical 1280x720 canvas). Cards are 104x132 so the hero panels,
+// both boards and both hands all fit without overlapping.
 export const LAYOUT = {
-  enemyHero: { x: 640, y: 74 },
-  playerHero: { x: 640, y: 646 },
-  enemyBoardY: 150,
-  playerBoardY: 452,
-  enemyHandY: 96,
-  playerHandY: 560,
-  cardW: 118,
-  cardH: 158,
+  enemyHero: { x: 640, y: 46 },
+  playerHero: { x: 640, y: 662 },
+  enemyBoardY: 144,
+  playerBoardY: 336,
+  enemyHandY: 82,
+  playerHandY: 478,
+  cardW: 104,
+  cardH: 132,
+  turnStripY: 286,
   cardGap: 10,
 };
